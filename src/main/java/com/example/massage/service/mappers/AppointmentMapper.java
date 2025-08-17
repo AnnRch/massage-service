@@ -5,6 +5,7 @@ import com.example.massage.service.model.*;
 import com.example.massage.service.repo.*;
 import com.example.massage.service.responseDTO.ResponseAppointmentDTO;
 import com.example.massage.service.updaterequestDTO.RequestAppointmentDTO;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import lombok.RequiredArgsConstructor;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

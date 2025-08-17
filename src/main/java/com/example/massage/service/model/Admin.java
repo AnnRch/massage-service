@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -21,6 +22,10 @@ import static jakarta.persistence.CascadeType.PERSIST;
 //@SuperBuilder(toBuilder = true)
 public class Admin extends User{
 
+//    @Pattern(
+//            regexp = "^\\\\+?\\\\d{10,15}$",
+//            message = "WhatsApp number must be 10–15 digits and can start with a +"
+//    )
     private String whatsApp;
 
     @OneToMany(mappedBy = "admin", cascade = {PERSIST, MERGE}, orphanRemoval = true)

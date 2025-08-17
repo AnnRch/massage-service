@@ -1,6 +1,7 @@
 package com.example.massage.service.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -25,6 +26,7 @@ public class Salon {
     private LocalTime closedTime;
 
     @Embedded
+    @Valid
     private Address address;
 
     @OneToMany(mappedBy = "salon", cascade = CascadeType.ALL)

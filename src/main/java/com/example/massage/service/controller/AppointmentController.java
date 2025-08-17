@@ -45,8 +45,20 @@ public class AppointmentController {
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(defaultValue = "asc") String direction
             ){
-        System.out.println("from controller " + direction);
+
          return appointmentService.getAll(page, size, sortBy, direction);
+    }
+
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_USER')")
+    @GetMapping("/paginated/{date}")
+    public Page<ResponseAppointmentDTO> getAllByDate(
+            @PathVariable("date") String date,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "3") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
+    ){
+        return appointmentService.getAllByDate(date, page, size, sortBy, direction);
     }
 
 
@@ -54,6 +66,7 @@ public class AppointmentController {
     public ResponseAppointmentDTO getById(@PathVariable("id") Long id){
         return appointmentService.getAppointmentById(id);
     }
+
 
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_USER')")
     @GetMapping("/{date}/masters")

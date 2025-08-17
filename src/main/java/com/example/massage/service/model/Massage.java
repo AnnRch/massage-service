@@ -2,6 +2,7 @@ package com.example.massage.service.model;
 
 import com.example.massage.service.Application;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,8 +19,17 @@ public class Massage {
     @Id
     @GeneratedValue(strategy = GenerationType.TABLE)
     private Long id;
+
+    @NotBlank(message = "massage must have a name")
     private String name;
+
+//    @Pattern(
+//            regexp = "^(00:(2[0-9]|[3-5][0-9])|01:[0-5][0-9]|02:00)$",
+//            message = "Duration must be between 20 minutes and 2 hours (format HH:mm)"
+//    )
     private Long duration;
+
+//    @Pattern(regexp = "^(5[0-9]|[6-9][0-9]|\\d{3,})$", message = "Number must be 50 or greater")
     private Integer price;
 
     @ManyToMany(mappedBy = "massages")

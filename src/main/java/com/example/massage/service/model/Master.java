@@ -2,6 +2,7 @@ package com.example.massage.service.model;
 
 import com.example.massage.service.model.enums.Role;
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,6 +29,7 @@ public class Master extends User{
     private List<Massage> massages = new ArrayList<>();
 
     @ManyToMany(mappedBy = "masters", cascade = PERSIST)
+//    @Valid
     private List<Salon> salons;
 
     @OneToMany(mappedBy = "master", cascade = {PERSIST, MERGE}, orphanRemoval = true)

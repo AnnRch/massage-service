@@ -21,6 +21,7 @@ public interface AppointmentService {
 
     List<ResponseAppointmentDTO> getAllBySalonId(Long id);
     List<ResponseAppointmentDTO> getAllBySalonAndMaster(Long id, String email);
+    Page<ResponseAppointmentDTO> getAllByDate(String date,int page, int size, String sortBy, String direction);
     List<ResponseAppointmentDTO> getAllBySalonIdAndDate(Long id, String date);
     List<ResponseAppointmentDTO> getAllBySalonAndMasterAndDate(Long id, String email, String date);
 

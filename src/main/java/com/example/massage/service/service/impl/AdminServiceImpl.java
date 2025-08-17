@@ -59,16 +59,31 @@ public class AdminServiceImpl implements AdminService {
     public ResponseAdminDTO updateAdminByEmail(String email, RequestAdminDTO adminDTO) {
         Admin existingAdmin = adminRepository.findByEmail(email);
         if(existingAdmin != null){
-            existingAdmin.setEmail(adminDTO.getEmail());
-            existingAdmin.setName(adminDTO.getName());
-            existingAdmin.setWhatsApp(adminDTO.getWhatsApp());
-            existingAdmin.setPassword(adminDTO.getPassword());
-            existingAdmin.setPhone(adminDTO.getPhone());
+            if(adminDTO.getEmail() != null){
+                existingAdmin.setEmail(adminDTO.getEmail());
+            }
 
-            adminRepository.save(existingAdmin);
-            return adminMapper.adminToResponseAdminDTO(existingAdmin);
+            if(adminDTO.getName() != null){
+                existingAdmin.setName(adminDTO.getName());
+            }
+
+            if(adminDTO.getPassword() != null){
+                existingAdmin.setPassword(adminDTO.getPassword());
+            }
+
+           if(adminDTO.getPhone() != null){
+               existingAdmin.setPhone(adminDTO.getPhone());
+           }
+
+
+           if(adminDTO.getWhatsApp() != null){
+               existingAdmin.setWhatsApp(adminDTO.getWhatsApp());
+           }
+
+//            adminRepository.save(existingAdmin);
+            return adminMapper.adminToResponseAdminDTO( adminRepository.save(existingAdmin));
         }
-        //exception must be here -> admin not found
+
         return null;
     }
 

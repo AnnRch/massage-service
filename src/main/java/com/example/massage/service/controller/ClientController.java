@@ -33,7 +33,6 @@ public class ClientController {
     private final ClientService clientService;
     private final UserRepository userRepository;
 
-//    @CrossOrigin(origins = "http://localhost:3000")
     @GetMapping
     public ResponseEntity<List<ResponseClientDTO>> getAllClients(){
         return ResponseEntity.ok().body(clientService.getAllClients());
@@ -77,7 +76,7 @@ public class ClientController {
                 : ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Error has been occurred");
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_USER')")
     @PatchMapping("/update/{email}")
     public ResponseClientDTO partialUpdate(
             @PathVariable("email") String email,

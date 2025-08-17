@@ -3,10 +3,13 @@ package com.example.massage.service.model;
 
 import com.example.massage.service.model.enums.Status;
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.Value;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -26,7 +29,17 @@ public class Appointment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+//    @Pattern(
+//            regexp = "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+//            message = "Date must be in format yyyy-MM-dd"
+//    )
     private LocalDate date;
+
+
+//    @Pattern(
+//            regexp = "^([01]\\d|2[0-3]):([0-5]\\d)$",
+//            message = "Time must be in format HH:mm (24-hour)"
+//    )
     private LocalTime time;
 
     @ManyToOne
@@ -35,22 +48,27 @@ public class Appointment {
 
     @ManyToOne
     @JoinColumn(name="master_id", referencedColumnName = "id")
+//    @Valid
     private Master master;
 
     @ManyToOne
     @JoinColumn(name = "massage_id", referencedColumnName = "id")
+//    @Valid
     private Massage massage;
 
     @ManyToOne
     @JoinColumn(name="client_id",referencedColumnName = "id")
+//    @Valid
     private Client client;
 
     @ManyToOne
     @JoinColumn(name="cabinet_id", referencedColumnName = "id")
+//    @Valid
     private Cabinet cabinet;
 
     @ManyToOne
     @JoinColumn(name="admin_id", referencedColumnName = "id")
+//    @Valid
     private Admin admin;
 
     @Enumerated(EnumType.STRING)
@@ -58,6 +76,7 @@ public class Appointment {
     private Integer totalAmount;
 
     @OneToMany(mappedBy = "appointment", cascade = {PERSIST, MERGE}, orphanRemoval = true)
+//    @Valid
     private List<Payment> payments;
 
     public void addPayment(Payment payment){

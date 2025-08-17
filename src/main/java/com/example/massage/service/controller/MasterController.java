@@ -136,7 +136,6 @@ public class MasterController {
 
 
   @PreAuthorize("hasRole('ROLE_ADMIN')")
-@CrossOrigin(origins = "http://localhost:3000")
 @PatchMapping("/{masterEmail:.+}/massages/delete/{massageId}")
 public ResponseMasterDTO deleteMassageFromMaster(
         @PathVariable("masterEmail") String masterEmail,
@@ -145,23 +144,46 @@ public ResponseMasterDTO deleteMassageFromMaster(
     return masterService.deleteMassageFromMaster(masterEmail, massageId);
 }
 
-@PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_USER')")
-  @PutMapping("/update/{email:.+}")
+@PreAuthorize("hasRole('ROLE_USER')")
+  @PatchMapping("/update/partial/{email:.+}")
   public ResponseMasterDTO updateMasterByEmail(
           @PathVariable("email") String email,
-          @RequestBody RequestMasterDTO masterDTO
+          @RequestBody RequestMasterDTO masterDTO,
+          @AuthenticationPrincipal UserDetails userDetails
           ){
 
-        return masterService.updateMasterByEmail(email, masterDTO);
+    String currentUser = userDetails.getUsername();
+    User userToUpdate = userRepository.findByEmail(email);
+
+    if(userToUpdate == null)
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+
+    if(!userToUpdate.getName().equals(currentUser)){
+        throw  new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
+    }
+
+    return masterService.updateMasterByEmail(email, masterDTO);
   }
 
 
-  @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_USER')")
+  @PreAuthorize("hasRole('ROLE_USER')")
   @PatchMapping("/update/{email:.+}")
   public ResponseMasterDTO partialUpdateByEmail(
           @PathVariable("email") String email,
-          @RequestBody Map<String, Object> updates
+          @RequestBody Map<String, Object> updates,
+          @AuthenticationPrincipal UserDetails userDetails
           ){
+
+      String currentUser = userDetails.getUsername();
+      User userToUpdate = userRepository.findByEmail(email);
+
+      if(userToUpdate == null)
+          throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+
+      if(!userToUpdate.getName().equals(currentUser)){
+          throw  new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
+      }
+
         return masterService.partialUpdateByEmail(email, updates);
   }
 

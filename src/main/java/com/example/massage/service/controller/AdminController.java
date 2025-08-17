@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -55,9 +56,10 @@ public class AdminController {
         return adminService.getAdminByEmail(email);
     }
 
-    @PutMapping("/update")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PatchMapping("/update/{email:.+}")
     public ResponseEntity<ResponseAdminDTO> updateAdminByEmail(
-            @RequestParam String email,
+            @PathVariable String email,
             @RequestBody RequestAdminDTO adminDTO,
             @AuthenticationPrincipal UserDetails userDetails
             ){
@@ -78,8 +80,22 @@ public class AdminController {
                 : ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
     }
 
+
     @DeleteMapping("/delete")
-    public ResponseEntity<String> deleteAdminByEmailOrPhone(@RequestParam String filter){
+    public ResponseEntity<String> deleteAdminByEmailOrPhone(
+            @RequestParam String filter,
+            @AuthenticationPrincipal UserDetails userDetails
+    ){
+
+        User userToDelete = userRepository.findByEmail(filter);
+
+        if(userToDelete == null)
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+
+        if(!userToDelete.getName().equals(userDetails.getUsername())){
+            throw  new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
+        }
+
         return adminService.deleteAdminByEmail(filter)
                 ? ResponseEntity.status(HttpStatus.NO_CONTENT).body("deleted successfully")
                 : ResponseEntity.status(HttpStatus.BAD_REQUEST).body("bad request, action wasn't performed!");

@@ -19,6 +19,7 @@ import static jakarta.persistence.CascadeType.PERSIST;
 @Entity
 //@SuperBuilder(toBuilder = true)
 public class Client extends User{
+
     private String notes;
 
     @OneToMany(mappedBy = "client", cascade = {PERSIST, MERGE}, orphanRemoval = true)

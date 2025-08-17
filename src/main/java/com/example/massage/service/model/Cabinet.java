@@ -1,6 +1,8 @@
 package com.example.massage.service.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,7 +20,14 @@ public class Cabinet {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+//    @Pattern(
+//            regexp = "^[0-9][A-Za-z0-9]*$",
+//            message = "Cabinet number must start with a digit and contain only letters and digits"
+//    )
     private Integer number;
+
+    @NotBlank(message = "can't be blank")
     private String bedSize;
 
     @ManyToOne

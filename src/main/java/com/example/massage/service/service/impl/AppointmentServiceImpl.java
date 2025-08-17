@@ -107,6 +107,8 @@ public class AppointmentServiceImpl implements AppointmentService {
         );
     }
 
+
+
     @Override
     public List<ResponseAppointmentDTO> getAllBySalonId(Long id) {
 
@@ -143,6 +145,28 @@ public class AppointmentServiceImpl implements AppointmentService {
     }
 
     @Override
+    public Page<ResponseAppointmentDTO> getAllByDate(String date,int page, int size, String sortBy, String direction) {
+
+        Sort sort = Sort.by(direction.equalsIgnoreCase("asc")
+                ? Sort.Direction.ASC
+                : Sort.Direction.DESC, sortBy
+        );
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        if(date == null)
+            return convertListToPage(getAll(),pageable);
+
+        List<ResponseAppointmentDTO> filteredByDateList = appointmentRepository
+                .findAllByDate(LocalDate.parse(date,DateTimeFormatter.ofPattern("yyyy-MM-dd")))
+                .stream()
+                .map(appointmentMapper::appointmentToResponseAppointmentDTO)
+                .toList();
+
+        return convertListToPage(filteredByDateList, pageable);
+    }
+
+    @Override
     public List<ResponseAppointmentDTO> getAllBySalonIdAndDate(Long id, String date) {
        if(id == null || date == null)
            return null;
@@ -172,14 +196,11 @@ public class AppointmentServiceImpl implements AppointmentService {
         if(salon == null || master == null)
             return null;
 
-
-        return appointmentRepository.findAll().stream()
-                .filter(appointment -> appointment.getSalon().equals(salon) &&
-                            appointment.getMaster().equals(master) &&
-                            appointment.getDate().equals(LocalDate.parse(date, DateTimeFormatter.ofPattern("yyyy-MM-dd")))
-                        )
-                .map(appointmentMapper::appointmentToResponseAppointmentDTO)
-                .toList();
+        List<Appointment> appointments = appointmentRepository.findAllBySalonIdAndMasterEmailAndDate(id, email, LocalDate.parse(date,DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+        return appointments
+                    .stream()
+                    .map(appointmentMapper::appointmentToResponseAppointmentDTO)
+                    .toList();
     }
 
     @Override
