@@ -90,6 +90,7 @@ public class Appointment {
     @Builder
     public Appointment(Long id, LocalDate date, LocalTime time, Master master, Salon salon,
                        Massage massage, Cabinet cabinet, Client client, Admin admin,
+                       Integer totalAmount,
                        List<Payment> payments){
         this.id = id;
         this.date = date;
@@ -100,7 +101,12 @@ public class Appointment {
         this.client = client;
         this.admin = admin;
         this.time = time;
-        this.totalAmount = massage.getPrice();
+        this.totalAmount = totalAmount;
+        this.status = totalAmount.equals(massage.getPrice())
+                      ? Status.CONFIRMED
+                      : totalAmount.equals(massage.getPrice() / 2)
+                        ? Status.BOOKED
+                        : Status.AVAILABLE;
         this.payments = payments == null ? new ArrayList<>() : new ArrayList<>(payments);
     }
 

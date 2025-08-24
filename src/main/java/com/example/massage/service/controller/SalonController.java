@@ -7,6 +7,7 @@ import com.example.massage.service.responseDTO.ResponseSalonDTO;
 import com.example.massage.service.service.SalonService;
 import com.example.massage.service.updaterequestDTO.RequestSalonDTO;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,6 +31,16 @@ public class SalonController {
         return ResponseEntity.ok(salonService.getAllSalons());
     }
 
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_USER')")
+    @GetMapping("/paginated")
+    public Page<ResponseSalonDTO> getAllPaginated(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "3") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
+    ){
+        return salonService.getAll(page,size,sortBy,direction);
+    }
 
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_USER')")
     @GetMapping("/{id}")

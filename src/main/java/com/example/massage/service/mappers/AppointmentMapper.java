@@ -2,6 +2,7 @@ package com.example.massage.service.mappers;
 
 import com.example.massage.service.creationrequestDTO.CreationRequestAppointmentDTO;
 import com.example.massage.service.model.*;
+import com.example.massage.service.model.enums.Status;
 import com.example.massage.service.repo.*;
 import com.example.massage.service.responseDTO.ResponseAppointmentDTO;
 import com.example.massage.service.updaterequestDTO.RequestAppointmentDTO;
@@ -109,12 +110,27 @@ public abstract class AppointmentMapper {
     public abstract ResponseAppointmentDTO appointmentToResponseAppointmentDTO(Appointment appointment);
 
 
+    protected String mapStatusToString(Status status){
+        return status == null ? null : status.toString();
+    }
+
+    protected Status mapStringToStatus(String status){
+        return  status == null ? null : Status.valueOf(status);
+    }
+
     protected Massage mapMassageNameToMassage(String name){
         return name == null ? null : massageRepository.findByName(name);
     }
 
-    protected String mapMassageNameToMassage(Massage massage){
-        return massage == null ? null : massage.getName();
+    protected String mapMassageToMassageName(Massage massage){
+
+        return massage == null ? null : massage.getName()
+                                        .concat("\n")
+                                        .concat(String.valueOf(massage.getDuration()))
+                                        .concat(" min\n")
+                                        .concat(String.valueOf(massage.getPrice()))
+                                        .concat(" lar")
+                ;
     }
 
     protected Massage mapMassageIDToMassage(Long id){

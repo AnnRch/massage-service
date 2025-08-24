@@ -26,7 +26,7 @@ public class Salon {
     private LocalTime closedTime;
 
     @Embedded
-    @Valid
+//    @Valid
     private Address address;
 
     @OneToMany(mappedBy = "salon", cascade = CascadeType.ALL)

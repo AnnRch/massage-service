@@ -33,15 +33,15 @@ public abstract class SalonMapper {
     @Mapping(source = "number", target = "address.number")
     @Mapping(source = "city", target = "address.city")
     @Mapping(source = "street", target = "address.street")
-    @Mapping(source = "openTimeDTO", target = "openTime", qualifiedByName = {"openTimeDTOToOpenTime"})
-    @Mapping(source = "closedTimeDTO", target = "closedTime", qualifiedByName = {"closedTimeDTOToClosedTime"})
+//    @Mapping(source = "openTimeDTO", target = "openTime")
+//    @Mapping(source = "closedTimeDTO", target = "closedTime")
     public abstract Salon creationRequestSalonDTOToSalon(CreationSalonDTO salonDTO);
 
     @Mapping(source="address.city", target = "city")
     @Mapping(source = "address.street", target = "street")
     @Mapping(source = "address.number", target = "number")
-    @Mapping(source = "openTime", target = "openTimeDTO", qualifiedByName = {"openTimeToOpenTimeDTO"})
-    @Mapping(source = "closedTime", target = "closedTimeDTO", qualifiedByName = {"closedTimeToClosedTimeDTO"})
+//    @Mapping(source = "openTime", target = "openTimeDTO")
+//    @Mapping(source = "closedTime", target = "closedTimeDTO")
     public abstract CreationSalonDTO salonToCreationRequestSalonDTO(Salon salon);
 //
     @Mapping(source = "city", target = "address.city")

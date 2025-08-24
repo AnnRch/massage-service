@@ -21,4 +21,5 @@ public class CreationRequestAppointmentDTO {
     private String clientEmail;
     private String adminEmail;
     private Long cabinetID;
+    private Integer totalAmount;
 }

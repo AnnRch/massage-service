@@ -49,7 +49,7 @@ public class AuthController {
             throw e;
         }
 
-         User user = userRepository.findByName(authRequest.getUserName()).get();
+         User user = userRepository.findByEmail(authRequest.getUserName()).get();
          UserDetails userDetails = customDetailService.loadUserByUsername(authRequest.getUserName());
 
          String token = jwtService.generateToken(userDetails);

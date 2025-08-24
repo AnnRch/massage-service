@@ -7,11 +7,14 @@ import com.example.massage.service.responseDTO.ResponseMasterDTO;
 import com.example.massage.service.responseDTO.ResponseSalonDTO;
 import com.example.massage.service.updaterequestDTO.RequestCabinetDTO;
 import com.example.massage.service.updaterequestDTO.RequestSalonDTO;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
 public interface SalonService {
     List<ResponseSalonDTO> getAllSalons();
+    Page<ResponseSalonDTO> getAll(int page, int size, String sortBy, String direction);
+
     ResponseSalonDTO getSalonById(Long id);
     List<ResponseCabinetDTO> getCabinetsBySalonId(Long id);
     ResponseCabinetDTO getCabinetById(Long id);

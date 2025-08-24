@@ -38,7 +38,7 @@ public class CustomExceptionHandler {
         if (exception instanceof SignatureException){
             System.out.println("SignatureException");
             errorDetail = ProblemDetail.forStatusAndDetail(
-                    HttpStatusCode.valueOf(401),
+                    HttpStatusCode.valueOf(HttpStatus.UNAUTHORIZED.value()),
                     exception.getMessage());
             errorDetail.setProperty("access_denied_reason","JWT signature not valid");
         }
@@ -54,9 +54,15 @@ public class CustomExceptionHandler {
             errorDetail = ProblemDetail.forStatusAndDetail(
                     HttpStatusCode.valueOf(HttpStatus.NOT_FOUND.value()),
                     exception.getMessage());
-              errorDetail.setProperty("element_not_found_reason","resource was not found");
+              errorDetail.setProperty("access_denied_reason","resource was not found");
         }
 
+        if(exception instanceof NullPointerException){
+            errorDetail = ProblemDetail.forStatusAndDetail(
+                    HttpStatus.valueOf(HttpStatus.BAD_REQUEST.value()),
+                    exception.getMessage());
+            errorDetail.setProperty("access_denied_reason","A null value was found where it shouldn't be");
+        }
 
         if (errorDetail == null) {
             errorDetail = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(500), exception.getMessage());

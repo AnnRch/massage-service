@@ -10,16 +10,22 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import java.io.IOException;
 
 
 public class JwtAuthFilter extends OncePerRequestFilter {
+
+    @Autowired
+    @Qualifier("handlerExceptionResolver")
+    private HandlerExceptionResolver exceptionResolver;
 
     @Autowired
     private CustomDetailService customDetailService;
@@ -32,21 +38,26 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String header = request.getHeader("Authorization");
 
-        if(header != null && header.startsWith("Bearer")){
-            String token = header.substring(7);
-            String userName = jwtService.extractUserName(token);
+        try{
+            if(header != null && header.startsWith("Bearer")){
+                String token = header.substring(7);
+                String userName = jwtService.extractUserName(token);
 
-            if(userName != null && SecurityContextHolder.getContext().getAuthentication() == null){
-                UserDetails userDetails = customDetailService.loadUserByUsername(userName);
+                if(userName != null && SecurityContextHolder.getContext().getAuthentication() == null){
+                    UserDetails userDetails = customDetailService.loadUserByUsername(userName);
 
-                if(jwtService.validateToken(token, userDetails)){
-                    UsernamePasswordAuthenticationToken auth =
-                            new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                    SecurityContextHolder.getContext().setAuthentication(auth);
+                    if(jwtService.validateToken(token, userDetails)){
+                        UsernamePasswordAuthenticationToken auth =
+                                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                        SecurityContextHolder.getContext().setAuthentication(auth);
+                    }
                 }
             }
-        }
 
-        filterChain.doFilter(request, response);
+            filterChain.doFilter(request, response);
+        }
+        catch (Exception ex){
+            exceptionResolver.resolveException(request, response, null, ex);
+        }
     }
 }

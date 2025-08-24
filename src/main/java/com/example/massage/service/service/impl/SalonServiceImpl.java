@@ -11,6 +11,7 @@ import com.example.massage.service.model.Salon;
 import com.example.massage.service.repo.CabinetRepository;
 import com.example.massage.service.repo.MasterRepository;
 import com.example.massage.service.repo.SalonRepository;
+import com.example.massage.service.responseDTO.ResponseAppointmentDTO;
 import com.example.massage.service.responseDTO.ResponseCabinetDTO;
 import com.example.massage.service.responseDTO.ResponseMasterDTO;
 import com.example.massage.service.responseDTO.ResponseSalonDTO;
@@ -18,10 +19,12 @@ import com.example.massage.service.service.SalonService;
 import com.example.massage.service.updaterequestDTO.RequestCabinetDTO;
 import com.example.massage.service.updaterequestDTO.RequestSalonDTO;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -42,6 +45,63 @@ public class SalonServiceImpl implements SalonService {
                 .map(salonMapper::salonToResponseSalonDTO)
                 .toList();
     }
+
+    @Override
+    public Page<ResponseSalonDTO> getAll(int page, int size, String sortBy, String direction) {
+
+        Sort sort = Sort.by(direction.equalsIgnoreCase("asc")
+                ? Sort.Direction.ASC
+                : Sort.Direction.DESC, sortBy
+        );
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+        System.out.println(convertListToPage(getAllSalons(), pageable));
+        return convertListToPage(getAllSalons(), pageable);
+    }
+
+    private Page<ResponseSalonDTO> convertListToPage(List<ResponseSalonDTO> list, Pageable pageable){
+        Comparator<ResponseSalonDTO> comparator = getResponseSalonDTOComparator(pageable.getSort());
+
+        if(comparator != null){
+            list = list.stream().sorted(comparator).toList();
+        }
+
+        int start = (int) pageable.getOffset();
+        int end = Math.min(start + pageable.getPageSize(), list.size());
+        List<ResponseSalonDTO> subList = list.subList(start, end);
+
+        return new PageImpl<>(subList, pageable, list.size());
+    }
+
+    private Comparator<ResponseSalonDTO> getResponseSalonDTOComparator(Sort sort){
+        Comparator<ResponseSalonDTO> comparator = null;
+
+        for(Sort.Order order : sort){
+            Comparator<ResponseSalonDTO> fieldComparator = switch(order.getProperty()){
+                case "id" -> Comparator.comparing(ResponseSalonDTO::getId);
+                case "name" -> Comparator.comparing(ResponseSalonDTO::getName);
+                case "city" -> Comparator.comparing(ResponseSalonDTO::getCity);
+                case "street" -> Comparator.comparing(ResponseSalonDTO::getStreet);
+                case "number" -> Comparator.comparing(ResponseSalonDTO::getNumber);
+                case "openTimeDTO" -> Comparator.comparing(ResponseSalonDTO::getOpenTimeDTO);
+                case "closedTimeDTO" -> Comparator.comparing(ResponseSalonDTO::getClosedTimeDTO);
+                default ->  null;
+            };
+
+            if(fieldComparator != null && order.getDirection() == Sort.Direction.DESC){
+                fieldComparator = fieldComparator.reversed();
+            }
+
+            if(comparator == null){
+                comparator = fieldComparator;
+            }
+            else if(fieldComparator != null){
+                comparator = comparator.thenComparing(fieldComparator);
+            }
+        }
+        return comparator;
+    }
+
 
     @Override
     public ResponseSalonDTO getSalonById(Long id) {
@@ -116,8 +176,8 @@ public class SalonServiceImpl implements SalonService {
                                 .street(salonDTO.getStreet())
                                 .build())
                 .name(salonDTO.getName())
-                .openTime(LocalTime.parse(salonDTO.getOpenTimeDTO(), DateTimeFormatter.ofPattern("HH:mm")))
-                .closedTime(LocalTime.parse(salonDTO.getClosedTimeDTO(), DateTimeFormatter.ofPattern("HH:mm")))
+                .openTime(salonDTO.getOpenTime())
+                .closedTime(salonDTO.getClosedTime())
                 .build();
 
         return salonMapper.salonToResponseSalonDTO(salonRepository.save(salon));

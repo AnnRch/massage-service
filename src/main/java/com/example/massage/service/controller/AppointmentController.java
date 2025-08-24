@@ -5,6 +5,7 @@ import com.example.massage.service.responseDTO.ResponseAppointmentDTO;
 import com.example.massage.service.responseDTO.ResponseCabinetDTO;
 import com.example.massage.service.responseDTO.ResponseMasterDTO;
 import com.example.massage.service.service.AppointmentService;
+import com.example.massage.service.updaterequestDTO.RequestAppointmentDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -157,5 +158,25 @@ public class AppointmentController {
 
         appointmentService.deleteAppointmentById(id);
 
+    }
+
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PatchMapping("/update/{id}")
+    public ResponseAppointmentDTO updateById(
+            @PathVariable("id") Long id,
+            @RequestBody RequestAppointmentDTO appointmentDTO
+            ){
+
+        return appointmentService.updateAppointmentById(id, appointmentDTO);
+
+    }
+
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PatchMapping("/update/{id}/{amount}")
+    public ResponseAppointmentDTO updateTotalAmountById(
+            @PathVariable("id") Long id,
+            @PathVariable("amount") Integer amount
+    ){
+        return appointmentService.updateTotalAmountByAppointmentId(id, amount);
     }
 }

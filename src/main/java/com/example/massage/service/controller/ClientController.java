@@ -15,6 +15,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -85,7 +86,8 @@ public class ClientController {
             ){
 
         String currentUser = userDetails.getUsername();
-        User userToUpdate = userRepository.findByEmail(email);
+        User userToUpdate = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
         if(userToUpdate == null)
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);

@@ -16,6 +16,6 @@ public class CreationSalonDTO {
     private Integer number;
     private String city;
     private String street;
-    private String openTimeDTO;
-    private String closedTimeDTO;
+    private LocalTime openTime;
+    private LocalTime closedTime;
 }

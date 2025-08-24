@@ -22,8 +22,7 @@ public class ResponseAppointmentDTO {
     private String clientEmail;
     private String adminEmail;
     private Integer cabinetID;
-    private Status status;
+    private String status;
     private Integer totalAmount;
     private List<Long> paymentsIDs;
-
 }

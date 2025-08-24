@@ -42,6 +42,7 @@ public interface AppointmentService {
     ResponseAppointmentDTO createAppointment(CreationRequestAppointmentDTO appointmentDTO);
 
     ResponseAppointmentDTO updateAppointmentById(Long id, RequestAppointmentDTO appointmentDTO);
+    ResponseAppointmentDTO updateTotalAmountByAppointmentId(Long id, Integer amount);
     ResponseAppointmentDTO cancelAppointmentByDateTimeAndClient(LocalDateTime dateTime, String clientPhone);
 
     void deleteAppointmentByDateTimeAndMaster(LocalDateTime dateTime, String masterPhone);

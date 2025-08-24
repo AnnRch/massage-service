@@ -5,6 +5,7 @@ import com.example.massage.service.mappers.AppointmentMapper;
 import com.example.massage.service.mappers.CabinetMapper;
 import com.example.massage.service.mappers.MasterMapper;
 import com.example.massage.service.model.*;
+import com.example.massage.service.model.enums.Status;
 import com.example.massage.service.repo.*;
 import com.example.massage.service.responseDTO.ResponseAppointmentDTO;
 import com.example.massage.service.responseDTO.ResponseCabinetDTO;
@@ -321,6 +322,7 @@ public class AppointmentServiceImpl implements AppointmentService {
     }
 
 
+
     @Override
     public List<LocalTime> getFreeTimesForMasterAndDate(Long salonId, String date, String masterEmail) {
         if(date == null || masterEmail==null || salonId == null)
@@ -451,6 +453,7 @@ public class AppointmentServiceImpl implements AppointmentService {
                 .massage(massageRepository.findById(appointmentDTO.getMassageID()).orElse(null))
                 .date(LocalDate.parse(appointmentDTO.getDateDTO(), DateTimeFormatter.ofPattern("yyyy-MM-dd")))
                 .time(LocalTime.parse(appointmentDTO.getTimeDTO(), DateTimeFormatter.ofPattern("HH:mm")))
+                .totalAmount(appointmentDTO.getTotalAmount())
                 .build();
 
         Master master = masterRepository.findByEmail(appointment.getMaster().getEmail());
@@ -465,7 +468,80 @@ public class AppointmentServiceImpl implements AppointmentService {
     @Override
     public ResponseAppointmentDTO updateAppointmentById(Long id, RequestAppointmentDTO appointmentDTO) {
 
-        return null;
+        if(appointmentDTO == null || id == null){
+            return null;
+        }
+
+        Appointment appointment = appointmentRepository.findById(id).orElse(null);
+
+        if(appointment == null){
+            return null;
+        }
+
+        if(appointmentDTO.getDateDTO() != null){
+            appointment.setDate(LocalDate.parse(appointmentDTO.getDateDTO()));
+        }
+
+        if(appointmentDTO.getCabinetID() != null){
+            appointment.setCabinet(cabinetRepository.findById(Long.valueOf(appointmentDTO.getCabinetID())).orElse(null));
+        }
+
+        if(appointmentDTO.getTimeDTO() != null){
+            appointment.setTime(LocalTime.parse(appointmentDTO.getTimeDTO()));
+        }
+
+        if(appointmentDTO.getClientEmail() != null){
+            appointment.setClient(clientRepository.findByEmail(appointmentDTO.getClientEmail()));
+        }
+
+        if(appointmentDTO.getAdminEmail() != null){
+            appointment.setAdmin(adminRepository.findByEmail(appointmentDTO.getAdminEmail()));
+        }
+
+        if(appointmentDTO.getSalonID() != null){
+            appointment.setSalon(salonRepository.findById(appointment.getId()).orElse(null));
+        }
+
+
+        if(appointmentDTO.getTotalAmount() != null){
+            appointment.setTotalAmount(appointmentDTO.getTotalAmount());
+        }
+
+
+        if(appointmentDTO.getMasterEmail() != null){
+            appointment.setMaster(masterRepository.findByEmail(appointmentDTO.getMasterEmail()));
+        }
+
+
+        if(appointmentDTO.getMassageID() != null){
+            appointment.setMassage(massageRepository.findById(appointmentDTO.getMassageID()).orElse(null));
+        }
+
+        return appointmentMapper.appointmentToResponseAppointmentDTO(appointmentRepository.save(appointment));
+    }
+
+    @Override
+    public ResponseAppointmentDTO updateTotalAmountByAppointmentId(Long id, Integer amount) {
+        if(id == null || amount == null){
+            return null;
+        }
+
+        Appointment appointment = appointmentRepository.findById(id).orElse(null);
+
+        if(appointment == null){
+            return null;
+        }
+
+        appointment.setTotalAmount(amount);
+        appointment.setStatus(appointment.getTotalAmount().equals(appointment.getMassage().getPrice())
+                    ? Status.CONFIRMED
+                    : Status.BOOKED
+        );
+
+        return appointmentMapper.appointmentToResponseAppointmentDTO
+                (
+                    appointmentRepository.save(appointment)
+                );
     }
 
     @Override

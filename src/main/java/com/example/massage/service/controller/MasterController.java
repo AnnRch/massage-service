@@ -17,6 +17,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -114,22 +115,13 @@ public class MasterController {
     }
 
 
-    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PatchMapping("/{masterEmail:.+}/massages/add/{massageId}")
     public  ResponseMasterDTO addMassageToMaster(
             @PathVariable("masterEmail") String masterEmail,
             @PathVariable("massageId") Long massageId,
             @AuthenticationPrincipal UserDetails userDetails
             ){
-
-        User userToUpdate = userRepository.findByEmail(masterEmail);
-
-        if(userToUpdate == null)
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-
-        if(!userToUpdate.getName().equals(userDetails.getUsername())){
-            throw  new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
-        }
 
         return masterService.addMassageToMaster(masterEmail, massageId);
   }
@@ -153,7 +145,8 @@ public ResponseMasterDTO deleteMassageFromMaster(
           ){
 
     String currentUser = userDetails.getUsername();
-    User userToUpdate = userRepository.findByEmail(email);
+    User userToUpdate = userRepository.findByEmail(email)
+            .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
     if(userToUpdate == null)
         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
@@ -175,7 +168,8 @@ public ResponseMasterDTO deleteMassageFromMaster(
           ){
 
       String currentUser = userDetails.getUsername();
-      User userToUpdate = userRepository.findByEmail(email);
+      User userToUpdate = userRepository.findByEmail(email)
+              .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
       if(userToUpdate == null)
           throw new ResponseStatusException(HttpStatus.NOT_FOUND);
